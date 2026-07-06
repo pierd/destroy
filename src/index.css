@@ -1,0 +1,40 @@
+:root {
+  --bg: #101014;
+  --bg-2: #17171d;
+  --panel: #1d1d25;
+  --panel-2: #24242e;
+  --border: #33333f;
+  --text: #ece9f1;
+  --text-dim: #9a97a8;
+  --accent: #ff5a3c;
+  --accent-2: #ffd24a;
+
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background-color: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  overflow: hidden;
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgba(255, 90, 60, 0.12), transparent 60%),
+    var(--bg);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
