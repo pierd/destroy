@@ -1,0 +1,35 @@
+src/lib/tools.ts
+  s_f31ae4fb77ea5d::t_9b8c02d152ebd3 24,34,44,85,118,390-401
+  s_f31ae4fb77ea5d::t_6c8587d019b743 21-23
+  s_f31ae4fb77ea5d::t_4b3bcd7328c17d 25-27,31-33
+  s_f31ae4fb77ea5d::t_c8aef4c078545a 35-37,41-43
+  s_f31ae4fb77ea5d::t_d9f1670f4ee7b3 45-47,82-84
+  s_f31ae4fb77ea5d::t_744cf45305f873 86-88,115-117
+  s_f31ae4fb77ea5d::t_5ee918f3698799 119-121,387-389
+src/components/DestroyerCanvas.tsx
+  s_f31ae4fb77ea5d::t_faa9593f23c715 36
+  s_f31ae4fb77ea5d::t_1bf0e9139d743c 3
+  s_f31ae4fb77ea5d::t_4aa28e82a5d78b 1-2
+  s_f31ae4fb77ea5d::t_4c03d5c2281676 4-6,33-35
+  s_f31ae4fb77ea5d::t_66ec0ed2f59bc9 37-39
+package.json
+  s_f31ae4fb77ea5d::t_8f70b50bed205a 1-36
+pnpm-lock.yaml
+  s_f31ae4fb77ea5d::t_e6088691657a79 1-5067
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.10",
+  "base_commit_sha": "61d66286c9f1f3796eb6a1534a658e588e7c0f82",
+  "prompts": {},
+  "sessions": {
+    "s_f31ae4fb77ea5d": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "3df9365c-e285-4ef9-98d8-da5fa91f6d21",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Kuba Jaroszewski <jakub.jaroszewski@gmail.com>"
+    }
+  }
+}
