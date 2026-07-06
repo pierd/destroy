@@ -191,7 +191,35 @@
 
 .toolbar__actions {
   display: flex;
+  align-items: center;
   gap: 6px;
+}
+
+.scale {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: 0.8rem;
+}
+
+.scale__label {
+  font-size: 0.95rem;
+}
+
+.scale input[type='range'] {
+  width: 90px;
+  accent-color: var(--accent);
+}
+
+.scale__value {
+  color: var(--text-dim);
+  min-width: 2.4em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .action {
@@ -250,4 +278,19 @@
 .layer--fx {
   cursor: crosshair;
   touch-action: none;
+}
+
+@media (max-width: 640px) {
+  .tool {
+    width: 54px;
+    padding: 6px 3px;
+  }
+
+  .tool__icon {
+    font-size: 1.35rem;
+  }
+
+  .scale input[type='range'] {
+    width: 68px;
+  }
 }

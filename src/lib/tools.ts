@@ -29,6 +29,8 @@ export interface ToolContext {
   damage: CanvasRenderingContext2D
   width: number
   height: number
+  /** User-controlled effect size multiplier. */
+  scale: number
   addParticle: (p: Particle) => void
   addTermite: (x: number, y: number) => void
 }
@@ -38,8 +40,10 @@ export interface Tool {
   name: string
   icon: string
   hint: string
-  /** Continuous tools keep firing every frame while the pointer is held. */
+  /** Continuous tools keep firing while the pointer is held. */
   continuous: boolean
+  /** Minimum milliseconds between applications, so the rate is independent of refresh rate. */
+  rate: number
   apply: (c: ToolContext, x: number, y: number, px: number, py: number) => void
 }
 
@@ -127,17 +131,19 @@ export const TOOLS: Tool[] = [
     icon: '🔨',
     hint: 'Smash cracks into the image',
     continuous: false,
+    rate: 90,
     apply: (c, x, y) => {
-      crackStar(c.damage, x, y, rand(28, 46))
+      const s = c.scale
+      crackStar(c.damage, x, y, rand(28, 46) * s)
       for (let i = 0; i < 6; i++) {
         c.addParticle({
           x,
           y,
-          vx: rand(-2.5, 2.5),
-          vy: rand(-4, -1),
+          vx: rand(-2.5, 2.5) * s,
+          vy: rand(-4, -1) * s,
           life: 1,
           maxLife: rand(0.3, 0.6),
-          size: rand(1, 3),
+          size: rand(1, 3) * s,
           kind: 'spark',
           hue: 45,
         })
@@ -150,7 +156,9 @@ export const TOOLS: Tool[] = [
     icon: '🪚',
     hint: 'Drag to tear a ragged gash',
     continuous: true,
+    rate: 16,
     apply: (c, x, y, px, py) => {
+      const s = c.scale
       const ctx = c.damage
       ctx.save()
       ctx.strokeStyle = '#0a0a0c'
@@ -162,13 +170,13 @@ export const TOOLS: Tool[] = [
       const nx = -dy / len
       const ny = dx / len
       // jagged torn edge
-      ctx.lineWidth = rand(10, 16)
+      ctx.lineWidth = rand(10, 16) * s
       ctx.beginPath()
       ctx.moveTo(px, py)
       const steps = Math.max(1, Math.floor(len / 6))
       for (let i = 1; i <= steps; i++) {
         const t = i / steps
-        const jitter = rand(-5, 5)
+        const jitter = rand(-5, 5) * s
         ctx.lineTo(px + dx * t + nx * jitter, py + dy * t + ny * jitter)
       }
       ctx.stroke()
@@ -178,11 +186,11 @@ export const TOOLS: Tool[] = [
         c.addParticle({
           x,
           y,
-          vx: rand(-3, 3),
-          vy: rand(-3, 0),
+          vx: rand(-3, 3) * s,
+          vy: rand(-3, 0) * s,
           life: 1,
           maxLife: rand(0.2, 0.4),
-          size: rand(1, 2.5),
+          size: rand(1, 2.5) * s,
           kind: 'spark',
           hue: 40,
         })
@@ -195,12 +203,14 @@ export const TOOLS: Tool[] = [
     icon: '🔫',
     hint: 'Hold to spray bullet holes',
     continuous: true,
+    rate: 45,
     apply: (c, x, y) => {
+      const s = c.scale
       const shots = Math.floor(rand(1, 3))
       for (let i = 0; i < shots; i++) {
-        const hx = x + rand(-16, 16)
-        const hy = y + rand(-16, 16)
-        punchHole(c.damage, hx, hy, rand(4, 8), 'rgba(120,120,130,0.5)')
+        const hx = x + rand(-16, 16) * s
+        const hy = y + rand(-16, 16) * s
+        punchHole(c.damage, hx, hy, rand(4, 8) * s, 'rgba(120,120,130,0.5)')
       }
       c.addParticle({
         x,
@@ -209,7 +219,7 @@ export const TOOLS: Tool[] = [
         vy: 0,
         life: 1,
         maxLife: 0.08,
-        size: rand(10, 16),
+        size: rand(10, 16) * s,
         kind: 'muzzle',
         hue: 45,
       })
@@ -221,27 +231,30 @@ export const TOOLS: Tool[] = [
     icon: '🔥',
     hint: 'Hold to scorch and burn',
     continuous: true,
+    rate: 24,
     apply: (c, x, y) => {
+      const s = c.scale
       const ctx = c.damage
+      const r = 26 * s
       ctx.save()
-      const g = ctx.createRadialGradient(x, y, 2, x, y, 26)
+      const g = ctx.createRadialGradient(x, y, 2, x, y, r)
       g.addColorStop(0, 'rgba(0,0,0,0.28)')
       g.addColorStop(0.6, 'rgba(40,20,10,0.14)')
       g.addColorStop(1, 'rgba(0,0,0,0)')
       ctx.fillStyle = g
       ctx.beginPath()
-      ctx.arc(x, y, 26, 0, Math.PI * 2)
+      ctx.arc(x, y, r, 0, Math.PI * 2)
       ctx.fill()
       ctx.restore()
       for (let i = 0; i < 5; i++) {
         c.addParticle({
-          x: x + rand(-10, 10),
-          y: y + rand(-10, 10),
-          vx: rand(-1, 1),
-          vy: rand(-3.5, -1),
+          x: x + rand(-10, 10) * s,
+          y: y + rand(-10, 10) * s,
+          vx: rand(-1, 1) * s,
+          vy: rand(-3.5, -1) * s,
           life: 1,
           maxLife: rand(0.4, 0.8),
-          size: rand(8, 18),
+          size: rand(8, 18) * s,
           kind: 'flame',
           hue: rand(15, 45),
         })
@@ -250,11 +263,11 @@ export const TOOLS: Tool[] = [
         c.addParticle({
           x,
           y,
-          vx: rand(-0.6, 0.6),
-          vy: rand(-1.4, -0.6),
+          vx: rand(-0.6, 0.6) * s,
+          vy: rand(-1.4, -0.6) * s,
           life: 1,
           maxLife: rand(0.8, 1.4),
-          size: rand(14, 26),
+          size: rand(14, 26) * s,
           kind: 'smoke',
           hue: 0,
         })
@@ -267,23 +280,25 @@ export const TOOLS: Tool[] = [
     icon: '🎨',
     hint: 'Drag to splatter paint',
     continuous: true,
+    rate: 70,
     apply: (c, x, y) => {
+      const s = c.scale
       const ctx = c.damage
       const hue = pick(PAINT_HUES) + rand(-10, 10)
       ctx.save()
       ctx.fillStyle = `hsla(${hue}, 85%, 55%, 0.9)`
       const blobs = Math.floor(rand(2, 5))
       for (let i = 0; i < blobs; i++) {
-        const bx = x + rand(-14, 14)
-        const by = y + rand(-14, 14)
+        const bx = x + rand(-14, 14) * s
+        const by = y + rand(-14, 14) * s
         ctx.beginPath()
-        ctx.arc(bx, by, rand(4, 12), 0, Math.PI * 2)
+        ctx.arc(bx, by, rand(4, 12) * s, 0, Math.PI * 2)
         ctx.fill()
       }
       // a few flung droplets
       for (let i = 0; i < 4; i++) {
         ctx.beginPath()
-        ctx.arc(x + rand(-28, 28), y + rand(-28, 28), rand(1, 3), 0, Math.PI * 2)
+        ctx.arc(x + rand(-28, 28) * s, y + rand(-28, 28) * s, rand(1, 3) * s, 0, Math.PI * 2)
         ctx.fill()
       }
       ctx.restore()
@@ -295,19 +310,21 @@ export const TOOLS: Tool[] = [
     icon: '⚡',
     hint: 'Vaporize with a laser blast',
     continuous: false,
+    rate: 180,
     apply: (c, x, y) => {
-      punchHole(c.damage, x, y, rand(14, 22), 'rgba(80,220,255,0.9)')
+      const s = c.scale
+      punchHole(c.damage, x, y, rand(14, 22) * s, 'rgba(80,220,255,0.9)')
       const ctx = c.damage
       ctx.save()
       ctx.strokeStyle = 'rgba(120,230,255,0.6)'
-      ctx.lineWidth = 2
+      ctx.lineWidth = 2 * s
       ctx.beginPath()
-      ctx.arc(x, y, rand(24, 32), 0, Math.PI * 2)
+      ctx.arc(x, y, rand(24, 32) * s, 0, Math.PI * 2)
       ctx.stroke()
       ctx.restore()
       for (let i = 0; i < 14; i++) {
         const a = rand(0, Math.PI * 2)
-        const sp = rand(2, 7)
+        const sp = rand(2, 7) * s
         c.addParticle({
           x,
           y,
@@ -315,7 +332,7 @@ export const TOOLS: Tool[] = [
           vy: Math.sin(a) * sp,
           life: 1,
           maxLife: rand(0.3, 0.7),
-          size: rand(1.5, 3.5),
+          size: rand(1.5, 3.5) * s,
           kind: 'spark',
           hue: 190,
         })
@@ -328,11 +345,12 @@ export const TOOLS: Tool[] = [
     icon: '🔖',
     hint: 'Slap on a random stamp',
     continuous: false,
+    rate: 220,
     apply: (c, x, y) => {
       const ctx = c.damage
       const text = pick(STAMPS)
       const hue = pick(PAINT_HUES)
-      const size = rand(30, 60)
+      const size = rand(30, 60) * c.scale
       ctx.save()
       ctx.translate(x, y)
       ctx.rotate(rand(-0.5, 0.5))
@@ -340,7 +358,7 @@ export const TOOLS: Tool[] = [
       ctx.font = `bold ${size}px system-ui, sans-serif`
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
-      ctx.lineWidth = 3
+      ctx.lineWidth = 3 * c.scale
       ctx.strokeStyle = `hsl(${hue}, 80%, 30%)`
       ctx.fillStyle = `hsl(${hue}, 85%, 55%)`
       ctx.strokeText(text, 0, 0)
@@ -354,10 +372,12 @@ export const TOOLS: Tool[] = [
     icon: '🐜',
     hint: 'Release termites that eat the image',
     continuous: false,
+    rate: 250,
     apply: (c, x, y) => {
+      const s = c.scale
       const count = Math.floor(rand(4, 8))
       for (let i = 0; i < count; i++) {
-        c.addTermite(x + rand(-12, 12), y + rand(-12, 12))
+        c.addTermite(x + rand(-12, 12) * s, y + rand(-12, 12) * s)
       }
     },
   },
@@ -367,17 +387,19 @@ export const TOOLS: Tool[] = [
     icon: '🧽',
     hint: 'Drag to wipe the damage clean',
     continuous: true,
+    rate: 16,
     apply: (c, x, y) => {
       const ctx = c.damage
+      const r = 30 * c.scale
       ctx.save()
       ctx.globalCompositeOperation = 'destination-out'
-      const g = ctx.createRadialGradient(x, y, 0, x, y, 30)
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r)
       g.addColorStop(0, 'rgba(0,0,0,1)')
       g.addColorStop(0.7, 'rgba(0,0,0,1)')
       g.addColorStop(1, 'rgba(0,0,0,0)')
       ctx.fillStyle = g
       ctx.beginPath()
-      ctx.arc(x, y, 30, 0, Math.PI * 2)
+      ctx.arc(x, y, r, 0, Math.PI * 2)
       ctx.fill()
       ctx.restore()
     },

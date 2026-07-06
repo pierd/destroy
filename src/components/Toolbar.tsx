@@ -8,6 +8,8 @@ interface ToolbarProps {
   onSave: () => void
   muted: boolean
   onToggleMute: () => void
+  scale: number
+  onScaleChange: (value: number) => void
 }
 
 export function Toolbar({
@@ -18,6 +20,8 @@ export function Toolbar({
   onSave,
   muted,
   onToggleMute,
+  scale,
+  onScaleChange,
 }: ToolbarProps) {
   return (
     <div className="toolbar">
@@ -40,6 +44,21 @@ export function Toolbar({
       </div>
 
       <div className="toolbar__actions">
+        <label className="scale" title="Effect size">
+          <span className="scale__label" aria-hidden>
+            🔎
+          </span>
+          <input
+            type="range"
+            min={0.5}
+            max={3}
+            step={0.1}
+            value={scale}
+            onChange={(e) => onScaleChange(Number(e.target.value))}
+            aria-label="Effect size"
+          />
+          <span className="scale__value">{scale.toFixed(1)}×</span>
+        </label>
         <button type="button" className="action" onClick={onToggleMute} title="Toggle sound">
           {muted ? '🔇' : '🔊'}
         </button>

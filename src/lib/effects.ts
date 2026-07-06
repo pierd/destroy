@@ -76,21 +76,23 @@ export interface Termite {
   maxLife: number
   biteTimer: number
   wiggle: number
+  scale: number
 }
 
 const rand = (min: number, max: number) => min + Math.random() * (max - min)
 
-export function createTermite(x: number, y: number): Termite {
+export function createTermite(x: number, y: number, scale = 1): Termite {
   const maxLife = rand(6, 12)
   return {
     x,
     y,
     angle: rand(0, Math.PI * 2),
-    speed: rand(18, 36),
+    speed: rand(18, 36) * scale,
     life: maxLife,
     maxLife,
     biteTimer: 0,
     wiggle: rand(0, Math.PI * 2),
+    scale,
   }
 }
 
@@ -126,15 +128,15 @@ export function updateTermite(
   t.biteTimer -= dt
   if (t.biteTimer <= 0) {
     t.biteTimer = rand(0.06, 0.14)
-    bite(damage, t.x, t.y)
+    bite(damage, t.x, t.y, t.scale)
   }
 
   t.life -= dt
   return t.life > 0
 }
 
-function bite(ctx: CanvasRenderingContext2D, x: number, y: number) {
-  const r = rand(3, 6)
+function bite(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number) {
+  const r = rand(3, 6) * scale
   ctx.save()
   ctx.fillStyle = '#0a0a0c'
   ctx.beginPath()
@@ -158,6 +160,7 @@ export function drawTermite(ctx: CanvasRenderingContext2D, t: Termite) {
   ctx.globalAlpha = fade
   ctx.translate(t.x, t.y)
   ctx.rotate(t.angle)
+  ctx.scale(t.scale, t.scale)
   // body segments
   ctx.fillStyle = '#3a2a1e'
   for (const [ox, r] of [

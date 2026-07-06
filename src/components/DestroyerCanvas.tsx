@@ -24,6 +24,8 @@ export function DestroyerCanvas({ image, onNewImage }: DestroyerCanvasProps) {
         onSave={d.save}
         muted={d.muted}
         onToggleMute={d.toggleMute}
+        scale={d.scale}
+        onScaleChange={d.setScale}
       />
 
       <div className="stage">

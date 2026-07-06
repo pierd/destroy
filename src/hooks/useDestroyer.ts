@@ -13,6 +13,13 @@ import { audio } from '../lib/audio'
 const MAX_DIMENSION = 2400
 const DISCRETE_STEP = 14
 
+/** Touch devices get a larger default so effects aren't tiny on small screens. */
+function defaultScale(): number {
+  if (typeof window === 'undefined') return 1
+  const coarse = window.matchMedia?.('(pointer: coarse)').matches
+  return coarse || window.innerWidth < 768 ? 1.6 : 1
+}
+
 interface PointerState {
   active: boolean
   x: number
@@ -21,6 +28,7 @@ interface PointerState {
   py: number
   lastX: number
   lastY: number
+  lastApply: number
 }
 
 interface CanvasRefs {
@@ -34,11 +42,17 @@ export function useDestroyer(image: HTMLImageElement, refs: CanvasRefs) {
 
   const [tool, setTool] = useState<ToolId>('hammer')
   const [muted, setMuted] = useState(false)
+  const [scale, setScale] = useState(defaultScale)
 
   const toolRef = useRef(tool)
   useEffect(() => {
     toolRef.current = tool
   }, [tool])
+
+  const scaleRef = useRef(scale)
+  useEffect(() => {
+    scaleRef.current = scale
+  }, [scale])
 
   const particles = useRef<Particle[]>([])
   const termites = useRef<Termite[]>([])
@@ -50,6 +64,7 @@ export function useDestroyer(image: HTMLImageElement, refs: CanvasRefs) {
     py: 0,
     lastX: 0,
     lastY: 0,
+    lastApply: 0,
   })
   const soundHandle = useRef<{ stop: () => void } | null>(null)
 
@@ -57,12 +72,14 @@ export function useDestroyer(image: HTMLImageElement, refs: CanvasRefs) {
     const damage = damageRef.current?.getContext('2d')
     const base = baseRef.current
     if (!damage || !base) return null
+    const s = scaleRef.current
     return {
       damage,
       width: base.width,
       height: base.height,
+      scale: s,
       addParticle: (p) => particles.current.push(p),
-      addTermite: (x, y) => termites.current.push(createTermite(x, y)),
+      addTermite: (x, y) => termites.current.push(createTermite(x, y, s)),
     }
   }, [baseRef, damageRef])
 
@@ -107,17 +124,19 @@ export function useDestroyer(image: HTMLImageElement, refs: CanvasRefs) {
       const damage = damageRef.current?.getContext('2d')
       const ctx = fx?.getContext('2d')
 
-      // keep applying continuous tools while the pointer is held
+      // keep applying continuous tools while the pointer is held, rate-limited
+      // by time so the effect density is independent of the refresh rate
       const p = pointer.current
       if (p.active) {
         const active = TOOLS_BY_ID[toolRef.current]
-        if (active.continuous) {
+        if (active.continuous && now - p.lastApply >= active.rate) {
           const tc = toolContext()
           if (tc) active.apply(tc, p.x, p.y, p.px, p.py)
+          p.lastApply = now
+          p.px = p.x
+          p.py = p.y
         }
       }
-      p.px = p.x
-      p.py = p.y
 
       if (ctx && fx) {
         ctx.clearRect(0, 0, fx.width, fx.height)
@@ -177,6 +196,7 @@ export function useDestroyer(image: HTMLImageElement, refs: CanvasRefs) {
       if (!tc) return
       const active = TOOLS_BY_ID[toolRef.current]
       active.apply(tc, x, y, x, y)
+      pointer.current.lastApply = performance.now()
       if (!muted) audio.playOneShot(active.id)
     },
     [toolContext, muted],
@@ -199,6 +219,7 @@ export function useDestroyer(image: HTMLImageElement, refs: CanvasRefs) {
       p.py = y
       p.lastX = x
       p.lastY = y
+      p.lastApply = 0
 
       const active = TOOLS_BY_ID[toolRef.current]
       if (active.continuous) {
@@ -219,7 +240,9 @@ export function useDestroyer(image: HTMLImageElement, refs: CanvasRefs) {
       p.y = y
       const active = TOOLS_BY_ID[toolRef.current]
       if (!active.continuous) {
-        if (Math.hypot(x - p.lastX, y - p.lastY) >= DISCRETE_STEP) {
+        const movedEnough = Math.hypot(x - p.lastX, y - p.lastY) >= DISCRETE_STEP
+        const cooledDown = performance.now() - p.lastApply >= active.rate
+        if (movedEnough && cooledDown) {
           p.lastX = x
           p.lastY = y
           applyDiscrete(x, y)
@@ -268,6 +291,8 @@ export function useDestroyer(image: HTMLImageElement, refs: CanvasRefs) {
     setTool,
     muted,
     toggleMute,
+    scale,
+    setScale,
     reset,
     save,
     onPointerDown,
