@@ -38,7 +38,6 @@ export function Toolbar({
               {tool.icon}
             </span>
             <span className="tool__key">{i + 1}</span>
-            <span className="tool__name">{tool.name}</span>
           </button>
         ))}
       </div>
