@@ -1,0 +1,50 @@
+src/App.css
+  s_f31ae4fb77ea5d::t_59fbda7d686b46 194,198-222
+  s_f31ae4fb77ea5d::t_a4c1c19ce94ebe 223,282-296
+  s_f31ae4fb77ea5d::t_3a0879e6040a91 224
+src/lib/effects.ts
+  s_f31ae4fb77ea5d::t_58fafbd3c4c893 131,138-139
+  s_f31ae4fb77ea5d::t_723af084269b5b 79,84,90,95
+  s_f31ae4fb77ea5d::t_2b13d8eaa114d2 163
+src/components/DestroyerCanvas.tsx
+  s_f31ae4fb77ea5d::t_fa14ef6bf07bfb 27-28
+src/lib/tools.ts
+  s_f31ae4fb77ea5d::t_7777f386e2d3f3 234,236,238,240,246,251-254,257,266-267,270
+  s_f31ae4fb77ea5d::t_25e8cce317a737 159,161,173,179,189-190,193
+  s_f31ae4fb77ea5d::t_569e50554cd82a 134,136-137,142-143,146
+  s_f31ae4fb77ea5d::t_b3d98e7501790a 206,208,211-213,222
+  s_f31ae4fb77ea5d::t_d7f6d696261d15 283,285,292-293,295,301
+  s_f31ae4fb77ea5d::t_fa2f2650a358af 348,353
+  s_f31ae4fb77ea5d::t_4329cb3ca39093 361
+  s_f31ae4fb77ea5d::t_d035cfc7c51d40 375,377,380
+  s_f31ae4fb77ea5d::t_7f5deda3917e30 390,393,396,402
+  s_f31ae4fb77ea5d::t_1fcfd618b5b21e 313,315-316,320,322,327,335
+  s_f31ae4fb77ea5d::t_3713e9e68a096c 32-33,43,45-46
+src/hooks/useDestroyer.ts
+  s_f31ae4fb77ea5d::t_c636983cea51d8 199
+  s_f31ae4fb77ea5d::t_f17676410ab9db 243-245
+  s_f31ae4fb77ea5d::t_8d0330068da96f 127-128,132,135-137
+  s_f31ae4fb77ea5d::t_9517d160e19268 45,52-56,67,75,80,82
+  s_f31ae4fb77ea5d::t_dce5ce58284cd6 294-295
+  s_f31ae4fb77ea5d::t_ad36a6113728a1 222
+  s_f31ae4fb77ea5d::t_7ee827dcbf2ad8 16-22,31
+src/components/Toolbar.tsx
+  s_f31ae4fb77ea5d::t_fd1f1cea960805 47-61
+  s_f31ae4fb77ea5d::t_fa122a0209e771 11-12,23-24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.10",
+  "base_commit_sha": "c6775a1db4e95c6a6f21b34ea4c05bf886664c36",
+  "prompts": {},
+  "sessions": {
+    "s_f31ae4fb77ea5d": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "3df9365c-e285-4ef9-98d8-da5fa91f6d21",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Kuba Jaroszewski <jakub.jaroszewski@gmail.com>"
+    }
+  }
+}
