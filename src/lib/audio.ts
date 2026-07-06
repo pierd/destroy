@@ -82,19 +82,50 @@ class AudioEngine {
   private hammer() {
     const ctx = this.ensure()
     const t = ctx.currentTime
-    // low thump
+    // impact thump
     const osc = ctx.createOscillator()
     const g = ctx.createGain()
     osc.type = 'sine'
-    osc.frequency.setValueAtTime(160, t)
-    osc.frequency.exponentialRampToValueAtTime(45, t + 0.18)
-    g.gain.setValueAtTime(0.9, t)
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.22)
+    osc.frequency.setValueAtTime(150, t)
+    osc.frequency.exponentialRampToValueAtTime(45, t + 0.14)
+    g.gain.setValueAtTime(0.55, t)
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.18)
     osc.connect(g).connect(this.master!)
     osc.start(t)
-    osc.stop(t + 0.24)
-    // impact click
-    this.burst(0.06, 1200, 0.5)
+    osc.stop(t + 0.2)
+    // initial shatter crunch (bright broadband noise)
+    this.burst(0.11, 5200, 0.4)
+    this.burst(0.05, 3200, 0.3)
+    // tinkling glass shards: short noise bursts through high-Q bandpass give a
+    // glassy metallic "tink" with no tonal pitch-glide (which sounded like birds)
+    const shards = 16
+    for (let i = 0; i < shards; i++) {
+      const st = t + 0.005 + Math.random() * 0.33
+      this.glassTick(
+        st,
+        2800 + Math.random() * 4200,
+        14 + Math.random() * 22,
+        0.025 + Math.random() * 0.05,
+        0.05 + Math.random() * 0.08,
+      )
+    }
+  }
+
+  /** A short resonant noise burst - the tinkle of a glass shard. */
+  private glassTick(st: number, freq: number, q: number, dur: number, gain: number) {
+    const ctx = this.ensure()
+    const src = this.noiseSource(false)
+    const bp = ctx.createBiquadFilter()
+    bp.type = 'bandpass'
+    bp.frequency.value = freq
+    bp.Q.value = q
+    const g = ctx.createGain()
+    g.gain.setValueAtTime(0.0001, st)
+    g.gain.exponentialRampToValueAtTime(gain, st + 0.002)
+    g.gain.exponentialRampToValueAtTime(0.0001, st + dur)
+    src.connect(bp).connect(g).connect(this.master!)
+    src.start(st)
+    src.stop(st + dur + 0.02)
   }
 
   private phaser() {
@@ -231,22 +262,28 @@ class AudioEngine {
     const ctx = this.ensure()
     const now = ctx.currentTime
 
-    // Two detuned saws for the engine body plus a square an octave up for the
-    // whine give the harmonic-rich rasp of a two-stroke motor.
+    // Two detuned saws for the engine body, a square an octave up, and a
+    // higher sawtooth whine give the harmonic-rich scream of a two-stroke motor.
     const osc1 = ctx.createOscillator()
     const osc2 = ctx.createOscillator()
     const osc3 = ctx.createOscillator()
+    const osc4 = ctx.createOscillator()
     osc1.type = 'sawtooth'
     osc2.type = 'sawtooth'
     osc3.type = 'square'
+    osc4.type = 'sawtooth'
     osc1.frequency.value = 118
     osc2.frequency.value = 121
     osc3.frequency.value = 236
+    osc4.frequency.value = 472
     const oscMix = ctx.createGain()
     oscMix.gain.value = 0.4
+    const highGain = ctx.createGain()
+    highGain.gain.value = 0.18
     osc1.connect(oscMix)
     osc2.connect(oscMix)
     osc3.connect(oscMix)
+    osc4.connect(highGain).connect(oscMix)
 
     // grit / distortion
     const shaper = ctx.createWaveShaper()
@@ -263,10 +300,10 @@ class AudioEngine {
     noiseGain.gain.value = 0.12
     noise.connect(bp).connect(noiseGain)
 
-    // tame the harshness
+    // tame the harshness (kept high enough to let the whine through)
     const lp = ctx.createBiquadFilter()
     lp.type = 'lowpass'
-    lp.frequency.value = 3200
+    lp.frequency.value = 4600
     lp.Q.value = 4
     shaper.connect(lp)
     noiseGain.connect(lp)
@@ -287,6 +324,7 @@ class AudioEngine {
     osc1.start()
     osc2.start()
     osc3.start()
+    osc4.start()
     noise.start()
     lfo.start()
 
@@ -297,6 +335,7 @@ class AudioEngine {
       osc1.frequency.setTargetAtTime(f, t, 0.05)
       osc2.frequency.setTargetAtTime(f + 3, t, 0.05)
       osc3.frequency.setTargetAtTime(f * 2, t, 0.05)
+      osc4.frequency.setTargetAtTime(f * 4 + Math.random() * 40, t, 0.05)
       lfo.frequency.setTargetAtTime(38 + Math.random() * 12, t, 0.05)
     }, 120)
 
@@ -309,6 +348,7 @@ class AudioEngine {
         osc1.stop(t + 0.25)
         osc2.stop(t + 0.25)
         osc3.stop(t + 0.25)
+        osc4.stop(t + 0.25)
         noise.stop(t + 0.25)
         lfo.stop(t + 0.25)
       },

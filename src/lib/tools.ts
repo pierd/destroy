@@ -231,15 +231,15 @@ export const TOOLS: Tool[] = [
     icon: '🔥',
     hint: 'Hold to scorch and burn',
     continuous: true,
-    rate: 24,
+    rate: 16,
     apply: (c, x, y) => {
       const s = c.scale
       const ctx = c.damage
-      const r = 26 * s
+      const r = 28 * s
       ctx.save()
       const g = ctx.createRadialGradient(x, y, 2, x, y, r)
-      g.addColorStop(0, 'rgba(0,0,0,0.28)')
-      g.addColorStop(0.6, 'rgba(40,20,10,0.14)')
+      g.addColorStop(0, 'rgba(0,0,0,0.5)')
+      g.addColorStop(0.5, 'rgba(35,18,8,0.28)')
       g.addColorStop(1, 'rgba(0,0,0,0)')
       ctx.fillStyle = g
       ctx.beginPath()
