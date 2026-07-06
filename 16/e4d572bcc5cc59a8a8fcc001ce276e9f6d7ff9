@@ -1,0 +1,23 @@
+.github/workflows/deploy.yml
+  s_a150ec8a0be2f7::t_324a41c3ce88dd 28
+  s_a150ec8a0be2f7::t_6663db9f3effba 22
+  s_a150ec8a0be2f7::t_d96ca137ff7e6f 40
+  s_a150ec8a0be2f7::t_1176a4ed2e9d2d 56
+  s_a150ec8a0be2f7::t_c96c8d65c8ef1d 43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.10",
+  "base_commit_sha": "16e4d572bcc5cc59a8a8fcc001ce276e9f6d7ff9",
+  "prompts": {},
+  "sessions": {
+    "s_a150ec8a0be2f7": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "e0304e18-44a3-4de2-bafa-d6ca91de836c",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Kuba Jaroszewski <jakub.jaroszewski@gmail.com>"
+    }
+  }
+}
