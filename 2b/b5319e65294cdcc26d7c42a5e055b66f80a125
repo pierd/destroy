@@ -1,0 +1,26 @@
+src/lib/audio.ts
+  s_f31ae4fb77ea5d::t_1a113a20bb55d0 351
+  s_f31ae4fb77ea5d::t_c9b26eabb60e7f 327,338
+  s_f31ae4fb77ea5d::t_f599806766535f 265-266,270,274,278,281-282,286
+  s_f31ae4fb77ea5d::t_1af548da149c47 303,306
+  s_f31ae4fb77ea5d::t_3ed7f125d2cde4 90-92,95-101,103-110,112-128
+  s_f31ae4fb77ea5d::t_15c7c01dd844a8 85,89,102,111
+src/lib/tools.ts
+  s_f31ae4fb77ea5d::t_7da0b0168bafa9 234,238,241-242
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.10",
+  "base_commit_sha": "2bb5319e65294cdcc26d7c42a5e055b66f80a125",
+  "prompts": {},
+  "sessions": {
+    "s_f31ae4fb77ea5d": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "3df9365c-e285-4ef9-98d8-da5fa91f6d21",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Kuba Jaroszewski <jakub.jaroszewski@gmail.com>"
+    }
+  }
+}
