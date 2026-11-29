@@ -88,7 +88,13 @@ function punchHole(
   ctx.restore()
 }
 
-function crackStar(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number) {
+function crackStar(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  radius: number,
+  s: number,
+) {
   ctx.save()
   ctx.lineCap = 'round'
   const spokes = Math.floor(rand(6, 10))
@@ -99,18 +105,18 @@ function crackStar(ctx: CanvasRenderingContext2D, x: number, y: number, radius: 
     const ey = y + Math.sin(a) * len
     // dark crack
     ctx.strokeStyle = 'rgba(10,10,12,0.9)'
-    ctx.lineWidth = rand(1.5, 3.5)
+    ctx.lineWidth = rand(1.5, 3.5) * s
     ctx.beginPath()
     ctx.moveTo(x, y)
     // jagged midpoint
-    const mx = x + Math.cos(a) * len * 0.55 + rand(-6, 6)
-    const my = y + Math.sin(a) * len * 0.55 + rand(-6, 6)
+    const mx = x + Math.cos(a) * len * 0.55 + rand(-6, 6) * s
+    const my = y + Math.sin(a) * len * 0.55 + rand(-6, 6) * s
     ctx.lineTo(mx, my)
     ctx.lineTo(ex, ey)
     ctx.stroke()
     // light edge for a shattered-glass glint
     ctx.strokeStyle = 'rgba(255,255,255,0.25)'
-    ctx.lineWidth = 1
+    ctx.lineWidth = s
     ctx.stroke()
   }
   // crushed center
@@ -134,7 +140,7 @@ export const TOOLS: Tool[] = [
     rate: 90,
     apply: (c, x, y) => {
       const s = c.scale
-      crackStar(c.damage, x, y, rand(28, 46) * s)
+      crackStar(c.damage, x, y, rand(28, 46) * s, s)
       for (let i = 0; i < 6; i++) {
         c.addParticle({
           x,
@@ -173,7 +179,7 @@ export const TOOLS: Tool[] = [
       ctx.lineWidth = rand(10, 16) * s
       ctx.beginPath()
       ctx.moveTo(px, py)
-      const steps = Math.max(1, Math.floor(len / 6))
+      const steps = Math.max(1, Math.floor(len / (6 * s)))
       for (let i = 1; i <= steps; i++) {
         const t = i / steps
         const jitter = rand(-5, 5) * s

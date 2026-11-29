@@ -13,11 +13,26 @@ import { audio } from '../lib/audio'
 const MAX_DIMENSION = 2400
 const DISCRETE_STEP = 14
 
-/** Touch devices get a larger default so effects aren't tiny on small screens. */
-function defaultScale(): number {
-  if (typeof window === 'undefined') return 1
-  const coarse = window.matchMedia?.('(pointer: coarse)').matches
-  return coarse || window.innerWidth < 768 ? 1.6 : 1
+const SCALE_KEY = 'destroyer:scale'
+
+/** The user's last chosen effect size, if any. */
+function initialScale(): number {
+  try {
+    const saved = Number(localStorage.getItem(SCALE_KEY))
+    if (saved >= 0.5 && saved <= 3) return saved
+  } catch {
+    // storage may be unavailable (private mode etc.)
+  }
+  return 1
+}
+
+/**
+ * Canvas pixels per on-screen CSS pixel. Effects are authored in screen pixels,
+ * so a large photo shrunk onto a phone screen still gets visibly sized damage.
+ */
+function pixelRatio(canvas: HTMLCanvasElement): number {
+  const w = canvas.getBoundingClientRect().width
+  return w > 0 ? canvas.width / w : 1
 }
 
 interface PointerState {
@@ -42,7 +57,7 @@ export function useDestroyer(image: HTMLImageElement, refs: CanvasRefs) {
 
   const [tool, setTool] = useState<ToolId>('hammer')
   const [muted, setMuted] = useState(false)
-  const [scale, setScale] = useState(defaultScale)
+  const [scale, setScale] = useState(initialScale)
 
   const toolRef = useRef(tool)
   useEffect(() => {
@@ -52,6 +67,11 @@ export function useDestroyer(image: HTMLImageElement, refs: CanvasRefs) {
   const scaleRef = useRef(scale)
   useEffect(() => {
     scaleRef.current = scale
+    try {
+      localStorage.setItem(SCALE_KEY, String(scale))
+    } catch {
+      // ignore
+    }
   }, [scale])
 
   const particles = useRef<Particle[]>([])
@@ -72,7 +92,7 @@ export function useDestroyer(image: HTMLImageElement, refs: CanvasRefs) {
     const damage = damageRef.current?.getContext('2d')
     const base = baseRef.current
     if (!damage || !base) return null
-    const s = scaleRef.current
+    const s = scaleRef.current * pixelRatio(base)
     return {
       damage,
       width: base.width,
@@ -240,7 +260,8 @@ export function useDestroyer(image: HTMLImageElement, refs: CanvasRefs) {
       p.y = y
       const active = TOOLS_BY_ID[toolRef.current]
       if (!active.continuous) {
-        const movedEnough = Math.hypot(x - p.lastX, y - p.lastY) >= DISCRETE_STEP
+        const step = DISCRETE_STEP * pixelRatio(e.currentTarget)
+        const movedEnough = Math.hypot(x - p.lastX, y - p.lastY) >= step
         const cooledDown = performance.now() - p.lastApply >= active.rate
         if (movedEnough && cooledDown) {
           p.lastX = x
