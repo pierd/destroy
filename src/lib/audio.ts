@@ -26,10 +26,36 @@ class AudioEngine {
     }
   }
 
-  /** Must be called from a user gesture at least once. */
+  /**
+   * Must be called from a user gesture at least once. Note that on touch
+   * devices `pointerdown`/`touchstart` don't count as activation; only
+   * `pointerup`/`touchend`/`click` do — see `installUnlock`.
+   */
   resume() {
     const ctx = this.ensure()
-    if (ctx.state === 'suspended') void ctx.resume()
+    // iOS can also leave the context "interrupted" after a call or backgrounding
+    if (ctx.state !== 'running') {
+      void ctx.resume()
+      // older iOS only truly unlocks once something is played inside the gesture
+      const silent = ctx.createBufferSource()
+      silent.buffer = ctx.createBuffer(1, 1, ctx.sampleRate)
+      silent.connect(ctx.destination)
+      silent.start()
+    }
+  }
+
+  /** Resume audio on any activating gesture anywhere on the page. */
+  installUnlock() {
+    if (typeof window === 'undefined') return
+    // Let sound play even when the iPhone's silent switch is on (Safari 16.4+);
+    // the in-app mute button is the way to silence it.
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession
+    if (session) session.type = 'playback'
+
+    const unlock = () => this.resume()
+    for (const type of ['pointerup', 'touchend', 'click', 'keydown']) {
+      window.addEventListener(type, unlock, { capture: true, passive: true })
+    }
   }
 
   private ensure(): AudioContext {
@@ -387,3 +413,4 @@ class AudioEngine {
 }
 
 export const audio = new AudioEngine()
+audio.installUnlock()
